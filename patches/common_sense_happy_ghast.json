@@ -93,7 +93,7 @@
 			},
 			"bv:boost_speed": {
 				"minecraft:flying_speed": {
-					"value": 0.048
+					"value": 0.1
 				}
 			},
 			"bv:chunk_loader_on": {
