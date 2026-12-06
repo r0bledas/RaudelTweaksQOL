@@ -187,29 +187,95 @@ function consumeOneSilent(player, itemId) {
   return false;
 }
 
+function findTreeBaseAndReplantSpots(brokenId, pos, dimension) {
+  const saplingId = LOG_TO_SAPLING[brokenId];
+  if (!saplingId) return [];
+
+  // Walk down through matching logs (in case player chopped at eye level) to find the ground soil
+  let baseY = pos.y;
+  for (let i = 1; i <= 8; i++) {
+    try {
+      const below = dimension.getBlock({ x: pos.x, y: baseY - 1, z: pos.z });
+      if (!below) break;
+      if (below.typeId === brokenId || isLog(below.typeId)) {
+        baseY -= 1;
+      } else {
+        break;
+      }
+    } catch (e) {
+      break;
+    }
+  }
+
+  try {
+    const soil = dimension.getBlock({ x: pos.x, y: baseY - 1, z: pos.z });
+    if (!soil || !isValidSoilForSapling(soil.typeId, saplingId)) return [];
+  } catch (e) {
+    return [];
+  }
+
+  // Check if this log is part of a 2x2 trunk (e.g. giant spruce / jungle / dark oak / pale oak)
+  const candidates2x2 = [
+    [[0, 0], [1, 0], [0, 1], [1, 1]],
+    [[-1, 0], [0, 0], [-1, 1], [0, 1]],
+    [[0, -1], [1, -1], [0, 0], [1, 0]],
+    [[-1, -1], [0, -1], [-1, 0], [0, 0]]
+  ];
+
+  for (const square of candidates2x2) {
+    let valid2x2 = true;
+    const spots = [];
+    for (const [dx, dz] of square) {
+      const sx = pos.x + dx;
+      const sz = pos.z + dz;
+      spots.push({ x: sx, y: baseY, z: sz });
+      if (dx === 0 && dz === 0 && baseY === pos.y) continue; // just broken by player
+      try {
+        const b = dimension.getBlock({ x: sx, y: baseY, z: sz });
+        const sb = dimension.getBlock({ x: sx, y: baseY - 1, z: sz });
+        if (!b || !isLog(b.typeId) || !sb || !isValidSoilForSapling(sb.typeId, saplingId)) {
+          valid2x2 = false;
+          break;
+        }
+      } catch (e) {
+        valid2x2 = false;
+        break;
+      }
+    }
+    if (valid2x2) return spots;
+  }
+
+  return [{ x: pos.x, y: baseY, z: pos.z }];
+}
+
 function scheduleAutoReplant(player, brokenId, pos, dimension) {
   const saplingId = LOG_TO_SAPLING[brokenId];
   if (!saplingId) return;
 
-  // Delay 8 ticks so Essentials Tree Breaker (if active) finishes & we avoid double-planting
+  const spots = findTreeBaseAndReplantSpots(brokenId, pos, dimension);
+  if (spots.length === 0) return;
+
+  // Delay so Essentials Tree Breaker finishes removing all trunk logs (longer for tall 2x2 trees)
+  const delay = spots.length > 1 ? 20 : 10;
   system.runTimeout(() => {
     try {
       if (!player || !player.isValid()) return;
-      const targetBlock = dimension.getBlock(pos);
-      if (!targetBlock || targetBlock.typeId !== "minecraft:air") return;
+      for (const spot of spots) {
+        const targetBlock = dimension.getBlock(spot);
+        if (!targetBlock || targetBlock.typeId !== "minecraft:air") continue;
 
-      const belowBlock = dimension.getBlock({ x: pos.x, y: pos.y - 1, z: pos.z });
-      if (!belowBlock || !isValidSoilForSapling(belowBlock.typeId, saplingId)) return;
+        const belowBlock = dimension.getBlock({ x: spot.x, y: spot.y - 1, z: spot.z });
+        if (!belowBlock || !isValidSoilForSapling(belowBlock.typeId, saplingId)) continue;
 
-      if (consumeOneSilent(player, saplingId)) {
+        if (!consumeOneSilent(player, saplingId)) break;
         try {
           targetBlock.setPermutation(BlockPermutation.resolve(saplingId));
         } catch (err) {
-          dimension.runCommand(`setblock ${pos.x} ${pos.y} ${pos.z} ${saplingId.replace("minecraft:", "")}`);
+          dimension.runCommand(`setblock ${spot.x} ${spot.y} ${spot.z} ${saplingId.replace("minecraft:", "")}`);
         }
       }
     } catch (e) {}
-  }, 8);
+  }, delay);
 }
 
 const pendingDecay = new Set();
