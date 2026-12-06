@@ -1,0 +1,16 @@
+﻿{
+    "format_version":  "1.20.10",
+    "minecraft:recipe_furnace":  {
+                                     "input":  "minecraft:rotten_flesh",
+                                     "description":  {
+                                                         "identifier":  "raudeltweaks:furnace_rotten_flesh_to_leather"
+                                                     },
+                                     "tags":  [
+                                                  "furnace",
+                                                  "smoker",
+                                                  "campfire",
+                                                  "soul_campfire"
+                                              ],
+                                     "output":  "minecraft:leather"
+                                 }
+}

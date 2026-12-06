@@ -1,0 +1,26 @@
+{
+    "namespace": "hud",
+    "item_name_text_root": {
+        "$show_text_background": false
+    },
+    "item_name_text_root/item_text_aligner/item_text_control": {
+        "size": [
+            "100%cm",
+            11
+        ],
+        "max_size": [
+            "100%",
+            11
+        ],
+        "clips_children": true
+    },
+    "item_name_text_root/item_text_aligner/item_text_control/item_text_background": {
+        "alpha": 0.0,
+        "visible": false
+    },
+    "item_name_text_root/item_text_aligner/item_text_control/item_text_label": {
+        "anchor_from": "top_middle",
+        "anchor_to": "top_middle",
+        "shadow": true
+    }
+}

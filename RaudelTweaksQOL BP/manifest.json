@@ -1,0 +1,46 @@
+{
+    "format_version": 2,
+    "modules": [
+        {
+            "uuid": "086a2a06-23ab-4f78-84de-066eb0b21086",
+            "version": [
+                1,
+                0,
+                7
+            ],
+            "type": "data"
+        },
+        {
+            "uuid": "1b88fb26-e1bc-4d87-b328-7d1f22995659",
+            "entry": "scripts/main.js",
+            "language": "javascript",
+            "type": "script",
+            "version": [
+                1,
+                0,
+                7
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "version": "1.14.0",
+            "module_name": "@minecraft/server"
+        }
+    ],
+    "header": {
+        "uuid": "6bde1f5e-049a-4a61-9571-503a4a16e5f2",
+        "description": "QoL Tweaks: Max Enchantment Librarians, Villager Zombie/Grow, Leather Cooking, Wool->String, Fast Leaf Decay & Hoe Sapling Protection.",
+        "name": "RaudelTweaksQOL BP",
+        "version": [
+            1,
+            0,
+            7
+        ],
+        "min_engine_version": [
+            1,
+            20,
+            71
+        ]
+    }
+}
